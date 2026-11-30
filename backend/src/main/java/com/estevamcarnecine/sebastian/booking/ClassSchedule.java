@@ -1,8 +1,16 @@
-package com.example.schedulingbackend.model;
+package com.estevamcarnecine.sebastian.booking;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
 import java.time.LocalDateTime;
 
+// One class slot in the teacher's calendar. Status is AVAILABLE or BOOKED.
+// In M1 this class is replaced by TimeSlot and Booking, with enums and UTC timestamps.
 @Entity
 @Table(name = "class_schedules")
 public class ClassSchedule {
@@ -19,15 +27,14 @@ public class ClassSchedule {
 
     private String studentName;
 
-    public ClassSchedule() {
+    // JPA needs a no-argument constructor to create objects from database rows.
+    protected ClassSchedule() {
     }
 
     public ClassSchedule(LocalDateTime classDateTime, String status) {
         this.classDateTime = classDateTime;
         this.status = status;
     }
-
-    // getters and setters
 
     public Long getId() {
         return id;
@@ -40,7 +47,7 @@ public class ClassSchedule {
     public LocalDateTime getClassDateTime() {
         return classDateTime;
     }
-    
+
     public void setClassDateTime(LocalDateTime classDateTime) {
         this.classDateTime = classDateTime;
     }
