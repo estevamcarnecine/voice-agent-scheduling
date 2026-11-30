@@ -1,0 +1,5 @@
+# The Maven wrapper is a Unix script: keep Unix line endings or Git Bash and Linux can't run it
+backend/mvnw text eol=lf
+
+# Windows scripts keep Windows line endings
+*.cmd text eol=crlf
