@@ -1,6 +1,28 @@
+# Learning Log
+
+One entry per study day. Three lines minimum: what I learned, what I built, what confused me.
+
+## M0 checklist (problems from my own clean-clone audit, Nov 18)
+
+- [x] No @SpringBootApplication main class in repo
+- [x] Controller and service folders don't match their package names
+- [ ] Frontend files not pushed (or README claims removed)
+- [x] target/ and .vscode/ committed, no .gitignore
+- [ ] DB credentials hardcoded in application.properties
+- [ ] ddl-auto=update instead of migrations (M1)
+- [x] No Maven wrapper
+- [ ] README has no "how to run" section
+
+---
 
 ## 2026-11-30 (Mon) - Week 1, Day 1
 
-1) Why Spring would never find your controller and service?
-Answer: Because they are in the wrong folders. 
+**Learned:**
+- Why Spring would never find my controller and service: because they are in the wrong folders.
+- Corrected answer:
 
+**Built / changed in Sebastian:**
+- Fresh clone, branch chore/m0-project-runs, .gitignore and .gitattributes, stopped tracking target/ and .vscode/
+
+**Confused me / look up later:**
+-
