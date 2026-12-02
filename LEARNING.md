@@ -19,10 +19,28 @@ One entry per study day. Three lines minimum: what I learned, what I built, what
 
 **Learned:**
 - Why Spring would never find my controller and service: because they are in the wrong folders.
-- Corrected answer:
+- Corrected answer:I thought Spring Boot looked at folder paths but it actually scans from main class, and I missed the main application class.
 
 **Built / changed in Sebastian:**
 - Fresh clone, branch chore/m0-project-runs, .gitignore and .gitattributes, stopped tracking target/ and .vscode/
 
 **Confused me / look up later:**
 -
+
+## 2026-12-01 (Tue) - Week 1, Day 2
+
+**Learned:**
+Maven is an automation tool used in Java/Kotlin.
+Summarizing, it organizes how a project is structured.
+
+A parent inherits default configs and dependency version management.
+A dependency is an external library declared in pom.xml
+
+runtime scope is only available during run time.
+test scope is for tests. 
+
+a parent pom is a pom.xml file that another project's pom.xml references.
+
+**Built / changed in Sebastian:**
+
+**Confused me / look up later:**
