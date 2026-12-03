@@ -44,3 +44,12 @@ a parent pom is a pom.xml file that another project's pom.xml references.
 **Built / changed in Sebastian:**
 
 **Confused me / look up later:**
+
+## 2026-12-03 (Thu) - Week 1, Day 4
+
+Docker:
+
+An image: is a read-only blueprint containing everything needed to run an application.
+A container: is a live, running (or stopped) instance created from that image.
+
+5432 is my computer's port.
