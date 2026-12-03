@@ -1,9 +1,10 @@
-package com.example.schedulingbackend.controller;
+package com.estevamcarnecine.sebastian.booking;
 
-import com.example.schedulingbackend.model.ClassSchedule;
-import com.example.schedulingbackend.service.ScheduleService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
 
@@ -17,7 +18,7 @@ public class ScheduleController {
         this.scheduleService = scheduleService;
     }
 
-    // dto interno para mapear o JSON que virá na requisição HTTP
+    // JSON body of the booking request. In M1 this becomes a Java record with validation.
     public static class BookingRequest {
         private LocalDateTime dateTime;
         private String studentName;
@@ -39,14 +40,14 @@ public class ScheduleController {
         }
     }
 
-    // endpoint http post para realizar o agendamento
+    // POST /api/schedule/book
     @PostMapping("/book")
     public ResponseEntity<?> bookClass(@RequestBody BookingRequest request) {
         try {
             ClassSchedule booked = scheduleService.bookClass(request.getDateTime(), request.getStudentName());
             return ResponseEntity.ok(booked);
         } catch (RuntimeException e) {
-            // retorna erro 400 bad request se o horário já estiver ocupado
+            // 400 Bad Request when the slot is taken. In M1 this becomes 409 Conflict with a proper error body.
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }

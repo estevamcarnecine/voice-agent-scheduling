@@ -1,0 +1,18 @@
+# Local development database. Start it with: docker compose up -d
+services:
+  db:
+    image: postgres:17
+    container_name: sebastian-db
+    environment:
+      POSTGRES_DB: sebastian
+      POSTGRES_USER: sebastian
+      POSTGRES_PASSWORD: sebastian
+    ports:
+      # your computer's port 5433 -> port 5432 inside the container
+      - "5433:5432"
+    volumes:
+      # keeps the data when the container stops
+      - sebastian-data:/var/lib/postgresql/data
+
+volumes:
+  sebastian-data:

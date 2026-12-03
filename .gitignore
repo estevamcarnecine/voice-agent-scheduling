@@ -1,0 +1,14 @@
+# Build output (Maven creates it on every build)
+target/
+
+# Editor settings (personal, not part of the project)
+.vscode/
+.idea/
+*.iml
+
+# Local secrets: never commit these
+.env
+
+# Operating system files
+Thumbs.db
+.DS_Store
