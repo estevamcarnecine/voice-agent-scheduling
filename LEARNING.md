@@ -53,3 +53,18 @@ An image: is a read-only blueprint containing everything needed to run an applic
 A container: is a live, running (or stopped) instance created from that image.
 
 5432 is my computer's port.
+
+## 2026-12-04 (Fri) - Week 1, Day 5
+
+04:40 a.m.
+
+Git:
+Working directory: is the actual folder on the machine where you open, edit, create and delete files. Git sees our live changes here, whether you plan to keep them or not.
+
+Staging area (also called the index)
+I got it know, it's a temporary prep list inside Git where you put the exact changes you want included in your next save points.
+
+Commit:
+Happens locally before git push.
+A commit is a saved snapshot of everything currently in your staging area, recorded permanently in your local repository with a message and ID.
+
