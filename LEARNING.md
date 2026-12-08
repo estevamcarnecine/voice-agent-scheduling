@@ -52,7 +52,7 @@ Docker:
 An image: is a read-only blueprint containing everything needed to run an application.
 A container: is a live, running (or stopped) instance created from that image.
 
-5432 is my computer's port.
+Corrected: 5433 is my computer's port, and 5432 is the port inside the container.
 
 ## 2026-12-04 (Fri) - Week 1, Day 5
 
@@ -67,4 +67,11 @@ I got it know, it's a temporary prep list inside Git where you put the exact cha
 Commit:
 Happens locally before git push.
 A commit is a saved snapshot of everything currently in your staging area, recorded permanently in your local repository with a message and ID.
+
+## 2026-12-08 (Tue) - Week 2, Day 1
+
+Correction: 5433 is my computer's port, 5432 is the port inside my container.
+
+Built:
+Sebastian is now possible to run on a clean clone.
 
