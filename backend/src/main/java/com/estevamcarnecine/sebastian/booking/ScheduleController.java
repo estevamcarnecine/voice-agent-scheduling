@@ -19,15 +19,10 @@ public class ScheduleController {
 
     // POST /api/schedule/book
     // @Valid checks the rules in BookingRequest before this method runs.
-    // If a rule fails, Spring answers 400 Bad Request and this method never runs.
+    // Errors (404, 409) are turned into responses by ApiExceptionHandler, not here.
     @PostMapping("/book")
-    public ResponseEntity<?> bookClass(@Valid @RequestBody BookingRequest request) {
-        try {
-            ClassSchedule booked = scheduleService.bookClass(request.dateTime(), request.studentName());
-            return ResponseEntity.ok(booked);
-        } catch (RuntimeException e) {
-            // 400 when the slot is taken or doesn't exist. Issues #4 and #7 change this to 404 and 409.
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ResponseEntity<ClassSchedule> bookClass(@Valid @RequestBody BookingRequest request) {
+        ClassSchedule booked = scheduleService.bookClass(request.dateTime(), request.studentName());
+        return ResponseEntity.ok(booked);
     }
 }

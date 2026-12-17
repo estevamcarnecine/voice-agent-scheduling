@@ -15,7 +15,8 @@ public interface ScheduleRepository extends JpaRepository<ClassSchedule, Long> {
 
     // PESSIMISTIC_WRITE makes PostgreSQL run "SELECT ... FOR UPDATE".
     // The row stays locked until the transaction ends, so a second booking for the same slot must wait.
+    // It finds the slot whatever its status, so the service can tell "not found" from "already booked".
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT s FROM ClassSchedule s WHERE s.classDateTime = :dateTime AND s.status = 'AVAILABLE'")
+    @Query("SELECT s FROM ClassSchedule s WHERE s.classDateTime = :dateTime")
     Optional<ClassSchedule> findAndLockByDateTime(@Param("dateTime") LocalDateTime dateTime);
 }

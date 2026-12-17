@@ -18,7 +18,11 @@ public class ScheduleService {
     @Transactional
     public ClassSchedule bookClass(LocalDateTime dateTime, String studentName) {
         ClassSchedule schedule = scheduleRepository.findAndLockByDateTime(dateTime)
-                .orElseThrow(() -> new RuntimeException("This time slot is not available or was already booked."));
+                .orElseThrow(() -> new SlotNotFoundException(dateTime));
+
+        if ("BOOKED".equals(schedule.getStatus())) {
+            throw new SlotAlreadyBookedException(dateTime);
+        }
 
         schedule.setStatus("BOOKED");
         schedule.setStudentName(studentName);
