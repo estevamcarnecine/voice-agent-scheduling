@@ -52,7 +52,7 @@ curl -i -X POST http://localhost:8080/api/schedule/book \
   -d '{"dateTime":"2026-12-10T18:00:00","studentName":"Ana"}'
 ```
 
-The first call returns `200 OK` with the booking. Run it again and you get `400 Bad Request`: the slot is taken.
+The first call returns `200 OK` with the booking. Run it again and you get `409 Conflict`: the slot is taken. A time with no slot returns `404 Not Found`, and a missing name or date returns `400 Bad Request`.
 
 ## Project structure
 

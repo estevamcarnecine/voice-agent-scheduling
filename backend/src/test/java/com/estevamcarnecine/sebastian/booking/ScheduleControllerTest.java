@@ -16,35 +16,39 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-// @WebMvcTest starts only the web layer: this controller, JSON and validation.
+// @WebMvcTest starts only the web layer: this controller, JSON, validation
+// and @RestControllerAdvice classes like ApiExceptionHandler.
 // No database and no real service, so the test is fast and checks one thing.
 @WebMvcTest(ScheduleController.class)
 class ScheduleControllerTest {
+
+    private static final LocalDateTime SLOT = LocalDateTime.of(2026, 12, 20, 18, 0);
+
+    private static final String VALID_BODY = """
+            {"dateTime": "2026-12-20T18:00:00", "studentName": "Ana"}
+            """;
 
     // Sends fake HTTP requests to the controller, without starting a real server.
     @Autowired
     private MockMvc mockMvc;
 
-    // A fake ScheduleService. Each test decides what it returns.
+    // A fake ScheduleService. Each test decides what it returns or throws.
     @MockitoBean
     private ScheduleService scheduleService;
 
     @Test
     void bookingWithNameAndDateReturns200() throws Exception {
-        LocalDateTime slot = LocalDateTime.of(2026, 12, 20, 18, 0);
-        ClassSchedule booked = new ClassSchedule(slot, "BOOKED");
+        ClassSchedule booked = new ClassSchedule(SLOT, "BOOKED");
         booked.setStudentName("Ana");
-        when(scheduleService.bookClass(slot, "Ana")).thenReturn(booked);
+        when(scheduleService.bookClass(SLOT, "Ana")).thenReturn(booked);
 
         mockMvc.perform(post("/api/schedule/book")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {"dateTime": "2026-12-20T18:00:00", "studentName": "Ana"}
-                                """))
+                        .content(VALID_BODY))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.studentName").value("Ana"));
 
-        verify(scheduleService).bookClass(slot, "Ana");
+        verify(scheduleService).bookClass(SLOT, "Ana");
     }
 
     @Test
@@ -82,5 +86,29 @@ class ScheduleControllerTest {
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(scheduleService);
+    }
+
+    @Test
+    void bookingASlotThatDoesNotExistReturns404() throws Exception {
+        when(scheduleService.bookClass(SLOT, "Ana")).thenThrow(new SlotNotFoundException(SLOT));
+
+        mockMvc.perform(post("/api/schedule/book")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_BODY))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.title").value("Slot not found"))
+                .andExpect(jsonPath("$.status").value(404));
+    }
+
+    @Test
+    void bookingASlotThatIsAlreadyBookedReturns409() throws Exception {
+        when(scheduleService.bookClass(SLOT, "Ana")).thenThrow(new SlotAlreadyBookedException(SLOT));
+
+        mockMvc.perform(post("/api/schedule/book")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_BODY))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.title").value("Slot already booked"))
+                .andExpect(jsonPath("$.status").value(409));
     }
 }
