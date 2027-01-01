@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sebastian, your AI English teacher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&family=Rajdhani:wght@600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #020b1b;
+  --ink: #f3f1ff;
+  --muted: #9a97b8;
+  --glass: rgba(255,255,255,0.055);
+  --edge: rgba(255,255,255,0.12);
+  --accent: 0, 200, 255;
+  --font: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+
+/* Aurora backdrop, tinted by the current state */
+.aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+.aurora i {
+  position: absolute;
+  width: 60vmax; height: 60vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: .42;
+  background: rgb(var(--accent));
+  transition: background 1.2s ease;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.aurora i:nth-child(1) { top: -25vmax; left: -15vmax; }
+.aurora i:nth-child(2) { bottom: -30vmax; right: -20vmax; background: #0a4cff; opacity: .28; animation-duration: 34s; animation-direction: alternate-reverse; }
+.aurora i:nth-child(3) { top: 30%; left: 55%; width: 30vmax; height: 30vmax; opacity: .2; animation-duration: 20s; }
+@keyframes drift { to { transform: translate(8vmax, 6vmax) scale(1.15); } }
+.grid { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .5;
+  background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(circle at 50% 42%, #000 0%, transparent 70%); mask-image: radial-gradient(circle at 50% 42%, #000 0%, transparent 70%); }
+.grain {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+main {
+  position: relative; z-index: 2;
+  width: min(680px, 100%);
+  height: 100%;
+  padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  gap: 12px;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; align-self: stretch; justify-content: space-between; }
+.brand b { font-weight: 700; font-size: 1.05rem; letter-spacing: -.01em; }
+.brand span { color: var(--muted); font-size: .9rem; margin-left: 8px; font-weight: 400; }
+.pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 999px;
+  background: var(--glass); border: 1px solid var(--edge);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  font-size: .85rem; color: var(--ink);
+}
+.pill::before {
+  content: ""; width: 8px; height: 8px; border-radius: 50%;
+  background: rgb(var(--accent)); box-shadow: 0 0 12px rgb(var(--accent));
+  transition: background .6s, box-shadow .6s;
+}
+
+/* The orb */
+.stage { position: relative; flex: 1; width: 100%; min-height: 220px; display: grid; place-items: center; }
+#orb {
+  width: min(84vw, 440px); height: min(84vw, 440px);
+  max-height: 100%; aspect-ratio: 1;
+  cursor: pointer; border-radius: 50%;
+  outline-offset: 8px;
+  transition: transform .5s cubic-bezier(.2,.8,.2,1);
+  -webkit-tap-highlight-color: transparent;
+}
+#orb:hover { transform: scale(1.03); }
+#orb:active { transform: scale(.97); }
+#orb:focus-visible { outline: 2px solid rgba(255,255,255,.6); }
+
+.stage > * { grid-area: 1 / 1; }
+.core-name {
+  pointer-events: none; text-align: center;
+  font-family: "Rajdhani", var(--font); font-weight: 600; font-size: calc(min(84vw, 440px) * .05);
+  letter-spacing: .16em; padding-left: .16em;
+  color: #eafcff;
+  filter: drop-shadow(0 0 calc(5px + var(--lvl, 0) * 14px) rgba(var(--accent), .95));
+}
+.status { text-align: center; min-height: 56px; }
+#statusText { font-size: clamp(1.25rem, 3.6vw, 1.7rem); font-weight: 500; letter-spacing: -.02em; }
+#statusTranslation { margin-top: 4px; font-size: .95rem; color: var(--muted); }
+
+/* Captions */
+.captions {
+  width: 100%;
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  padding: 18px 20px;
+  backdrop-filter: blur(22px) saturate(140%); -webkit-backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: 0 30px 80px -30px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.08);
+  display: grid; gap: 14px;
+  max-height: 34vh; overflow-y: auto;
+}
+.line { display: grid; gap: 3px; }
+.who { font-size: .8rem; color: var(--muted); }
+.line.seb .who { color: rgb(var(--accent)); transition: color .6s; }
+.en { font-size: clamp(1.02rem, 2.6vw, 1.2rem); line-height: 1.45; }
+.pt { font-size: .92rem; color: var(--muted); font-style: italic; line-height: 1.4; }
+.line.swap { animation: swap .45s cubic-bezier(.2,.8,.2,1); }
+@keyframes swap { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: blur(0); } }
+
+.hint { font-size: .8rem; color: var(--muted); text-align: center; }
+kbd { font: inherit; padding: 1px 7px; border: 1px solid var(--edge); border-radius: 6px; background: var(--glass); }
+
+@media (max-width: 520px) { .brand span { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .aurora i { animation: none; }
+  .line.swap { animation: none; }
+}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="grid" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<main>
+  <header class="brand">
+    <div><b>Sebastian</b><span>English conversation practice</span></div>
+    <div class="pill" id="pill">Ready</div>
+  </header>
+
+  <section class="stage">
+    <canvas id="orb" role="button" tabindex="0" aria-label="Talk to Sebastian"></canvas>
+    <div class="core-name" aria-hidden="true">SEBASTIAN</div>
+  </section>
+
+  <div class="status" aria-live="polite">
+    <div id="statusText">Tap the orb and start talking</div>
+    <div id="statusTranslation">Toque na esfera e comece a falar</div>
+  </div>
+
+  <section class="captions">
+    <div class="line you" id="lineYou" hidden>
+      <div class="who">You</div>
+      <div class="en" id="youEn"></div>
+    </div>
+    <div class="line seb" id="lineSeb">
+      <div class="who">Sebastian</div>
+      <div class="en" id="transcriptEn">Hello Estevam! Tap the orb and tell me about your day.</div>
+      <div class="pt" id="transcriptPt">Olá Estevam! Toque na esfera e fale sobre o seu dia.</div>
+    </div>
+  </section>
+
+  <div class="hint">Press <kbd>Space</kbd> to talk</div>
+</main>
+
+<script>
+const orb = document.getElementById('orb');
+const statusText = document.getElementById('statusText');
+const statusTranslation = document.getElementById('statusTranslation');
+const transcriptEn = document.getElementById('transcriptEn');
+const transcriptPt = document.getElementById('transcriptPt');
+const lineSeb = document.getElementById('lineSeb');
+const lineYou = document.getElementById('lineYou');
+const youEn = document.getElementById('youEn');
+const pill = document.getElementById('pill');
+const root = document.documentElement;
+
+/* ---------- State ---------- */
+const STATES = {
+  idle:      { en: 'Tap the orb and start talking', pt: 'Toque na esfera e comece a falar', pill: 'Ready',     c: [[0,200,255],[30,120,255],[170,240,255]], amp: .045, speed: .5 },
+  listening: { en: 'Listening',                      pt: 'A escutar',                        pill: 'Listening', c: [[0,255,200],[0,200,255],[200,255,240]],  amp: .09,  speed: 1.2 },
+  thinking:  { en: 'Thinking',                       pt: 'A pensar',                         pill: 'Thinking',  c: [[255,176,40],[255,120,40],[255,235,170]],  amp: .07,  speed: 2.4 },
+  speaking:  { en: 'Sebastian is speaking',          pt: 'O Sebastian está a falar',         pill: 'Speaking',  c: [[60,230,255],[40,150,255],[255,255,255]],  amp: .11,  speed: 1.6 }
+};
+let state = 'idle';
+function setState(s) {
+  state = s;
+  const d = STATES[s];
+  statusText.textContent = d.en;
+  statusTranslation.textContent = d.pt;
+  pill.textContent = d.pill;
+}
+function setCaption(en, pt) {
+  transcriptEn.textContent = en;
+  transcriptPt.textContent = pt || '';
+  transcriptPt.hidden = !pt;
+  lineSeb.classList.remove('swap'); void lineSeb.offsetWidth; lineSeb.classList.add('swap');
+}
+
+/* ---------- Orb renderer: Jarvis HUD ---------- */
+const ctx = orb.getContext('2d');
+let W = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+function resize() {
+  const r = orb.getBoundingClientRect();
+  W = r.width;
+  orb.width = Math.round(r.width * dpr);
+  orb.height = Math.round(r.width * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+new ResizeObserver(resize).observe(orb);
+resize();
+
+let cur = STATES.idle.c.map(a => a.slice());
+let curSpeed = .5, phase = 0, level = 0, gaugeLit = 6, last = performance.now();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lerp = (a, b, t) => a + (b - a) * t;
+const TAU = Math.PI * 2;
+const rgba = (c, a) => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${a})`;
+let S = 0, CX = 0, CY = 0;
+
+/* scattered stars, fixed positions */
+const stars = [];
+{ let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 46; i++) stars.push({ a: rnd() * TAU, r: .385 + rnd() * .11, z: .8 + rnd() * 1.1, t: rnd() * TAU }); }
+
+function circ(r, w, col, a, dash, rot) {
+  ctx.save(); ctx.translate(CX, CY); ctx.rotate(rot || 0);
+  ctx.lineWidth = w; ctx.strokeStyle = rgba(col, a);
+  if (dash) ctx.setLineDash(dash.map(v => v * S));
+  ctx.beginPath(); ctx.arc(0, 0, r * S, 0, TAU); ctx.stroke();
+  ctx.restore();
+}
+function arc(r, a0, a1, w, col, a) {
+  ctx.lineWidth = w; ctx.strokeStyle = rgba(col, a);
+  ctx.beginPath(); ctx.arc(CX, CY, r * S, a0, a1); ctx.stroke();
+}
+function taper(r, a0, a1, w, col, a) {
+  const n = 14;
+  for (let i = 0; i < n; i++) {
+    const u = i / (n - 1);
+    ctx.lineWidth = w * (.2 + .8 * u);
+    ctx.strokeStyle = rgba(col, a * (.35 + .65 * u));
+    ctx.beginPath();
+    ctx.arc(CX, CY, r * S, a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n + .005);
+    ctx.stroke();
+  }
+}
+function ticks(r, a0, a1, n, len, col, a, rot) {
+  for (let i = 0; i <= n; i++) {
+    const ang = a0 + (a1 - a0) * i / n + rot, major = i % 5 === 0, l = len * (major ? 1.7 : 1);
+    ctx.strokeStyle = rgba(col, a * (major ? 1 : .6));
+    ctx.lineWidth = major ? 1.3 : .8;
+    ctx.beginPath();
+    ctx.moveTo(CX + Math.cos(ang) * r * S, CY + Math.sin(ang) * r * S);
+    ctx.lineTo(CX + Math.cos(ang) * (r - l) * S, CY + Math.sin(ang) * (r - l) * S);
+    ctx.stroke();
+  }
+}
+function boxes(r, a0, span, n, bw, bh, col, a, lit) {
+  ctx.lineWidth = 1;
+  for (let i = 0; i < n; i++) {
+    const ang = a0 + span * i / (n - 1);
+    ctx.save();
+    ctx.translate(CX + Math.cos(ang) * r * S, CY + Math.sin(ang) * r * S);
+    ctx.rotate(ang + Math.PI / 2);
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(-bw * S / 2, -bh * S / 2, bw * S, bh * S, bh * S * .35); else ctx.rect(-bw * S / 2, -bh * S / 2, bw * S, bh * S);
+    if (i < lit) { ctx.fillStyle = rgba(col, a * .45); ctx.fill(); }
+    ctx.strokeStyle = rgba(col, a); ctx.stroke();
+    ctx.restore();
+  }
+}
+function squares(r, a0, span, n, s0, s1, col, a) {
+  for (let i = 0; i < n; i++) {
+    const u = i / (n - 1), ang = a0 + span * u, z = (s0 + (s1 - s0) * u) * S;
+    ctx.save();
+    ctx.translate(CX + Math.cos(ang) * r * S, CY + Math.sin(ang) * r * S);
+    ctx.rotate(ang);
+    ctx.fillStyle = rgba(col, a * (.45 + .55 * u));
+    ctx.fillRect(-z / 2, -z / 2, z, z);
+    ctx.restore();
+  }
+}
+
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, .05); last = now;
+  const d = STATES[state];
+  for (let k = 0; k < 3; k++) for (let j = 0; j < 3; j++) cur[k][j] = lerp(cur[k][j], d.c[k][j], dt * 3);
+  curSpeed = lerp(curSpeed, d.speed, dt * 3);
+  phase += dt * curSpeed * (reduce ? .15 : 1);
+
+  let target = 0;
+  if (state === 'speaking') target = .35 + .65 * Math.abs(Math.sin(phase * 7) * Math.sin(phase * 3.1 + 1));
+  else if (state === 'listening') target = .25 + .4 * Math.abs(Math.sin(phase * 4));
+  else if (state === 'thinking') target = .12;
+  level = lerp(level, target, dt * 9);
+  const N = 18;
+  gaugeLit = lerp(gaugeLit, N * clampN(.3 + level * .9 + Math.sin(phase * .8) * .08), dt * 8);
+
+  S = W; CX = S / 2; CY = S / 2;
+  const [c1, c2, c3] = cur;
+  ctx.clearRect(0, 0, S, S);
+  ctx.lineCap = 'butt';
+
+  /* halo */
+  const halo = ctx.createRadialGradient(CX, CY, S * .1, CX, CY, S * .5);
+  halo.addColorStop(0, rgba(c1, .2 + level * .16));
+  halo.addColorStop(.6, rgba(c1, .05));
+  halo.addColorStop(1, rgba(c1, 0));
+  ctx.fillStyle = halo; ctx.fillRect(0, 0, S, S);
+
+  /* stars */
+  for (const st of stars) {
+    const a = st.a + phase * .02, tw = .35 + .65 * Math.abs(Math.sin(phase * .9 + st.t));
+    ctx.fillStyle = rgba(c3, tw * .9);
+    ctx.beginPath(); ctx.arc(CX + Math.cos(a) * st.r * S, CY + Math.sin(a) * st.r * S, st.z * .8, 0, TAU); ctx.fill();
+  }
+
+  /* outermost rings */
+  circ(.488, 1, c1, .2);
+  ctx.shadowColor = rgba(c1, 1); ctx.shadowBlur = 14;
+  taper(.465, -.28 - phase * .06, 1.28 - phase * .06, 6, c1, .95);
+  ctx.shadowBlur = 0;
+  arc(.465, 1.9 - phase * .06, 4.6 - phase * .06, 1.4, c1, .5);
+  arc(.465, 5.1 - phase * .06, 5.9 - phase * .06, 1.4, c1, .5);
+
+  squares(.44, .1 + phase * .03, 1.0, 9, .004, .013, c1, .95);
+  circ(.43, 1, c1, .35, [.003, .012], phase * .04);
+  ticks(.41, .15 * Math.PI, .85 * Math.PI, 56, .012, c1, .6, 0);
+  ticks(.41, 1.15 * Math.PI, 1.85 * Math.PI, 40, .008, c1, .35, 0);
+
+  /* mid rings */
+  ctx.shadowColor = rgba(c1, 1); ctx.shadowBlur = 12;
+  arc(.395, -Math.PI / 2 - .1 + Math.sin(phase * .2) * .12, -Math.PI / 2 + .1 + Math.sin(phase * .2) * .12, 6, c1, .95);
+  taper(.395, 3.6 + phase * .05, 4.35 + phase * .05, 4, c1, .8);
+  arc(.352, 2.0 + phase * .1, 3.2 + phase * .1, 3, c2, .85);
+  ctx.shadowBlur = 0;
+  circ(.395, 1, c1, .3);
+  circ(.352, 1.2, c1, .45);
+  ticks(.332, 0, TAU, 120, .008, c1, .55, -phase * .08);
+
+  /* readout rows */
+  boxes(.298, -.62 * Math.PI + phase * .03, .55 * Math.PI, 20, .017, .02, c1, .85, 10 + Math.round(level * 8));
+  boxes(.285, .58 * Math.PI - phase * .03, .55 * Math.PI, 22, .012, .012, c1, .7, 22);
+  circ(.268, 1, c1, .4);
+  circ(.318, 1, c1, .22, [.01, .006], -phase * .06);
+
+  /* level gauge on the left */
+  ctx.lineWidth = 3.2;
+  for (let i = 0; i < N; i++) {
+    const ang = Math.PI * .86 + (i / (N - 1)) * Math.PI * .34;
+    const on = i < gaugeLit, r0 = .222, len = .02 + (i / N) * .012;
+    ctx.strokeStyle = rgba(c1, on ? .95 : .18);
+    if (on) { ctx.shadowColor = rgba(c1, 1); ctx.shadowBlur = 6; } else ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.moveTo(CX + Math.cos(ang) * r0 * S, CY + Math.sin(ang) * r0 * S);
+    ctx.lineTo(CX + Math.cos(ang) * (r0 + len) * S, CY + Math.sin(ang) * (r0 + len) * S);
+    ctx.stroke();
+  }
+  ctx.shadowBlur = 0;
+
+  /* thinking: radar sweep inside the rings */
+  if (state === 'thinking') {
+    const a = phase * 3;
+    for (let k = 0; k < 16; k++) {
+      ctx.fillStyle = rgba(c1, .12 * (1 - k / 16));
+      ctx.beginPath(); ctx.moveTo(CX, CY);
+      ctx.arc(CX, CY, .27 * S, a - (k + 1) * .045, a - k * .045); ctx.closePath(); ctx.fill();
+    }
+  }
+  /* speaking: ripples leaving the core */
+  if (state === 'speaking') {
+    for (let i = 0; i < 2; i++) {
+      const u = (phase * .55 + i * .5) % 1;
+      circ(.2 + u * .1, 1.4, c3, (1 - u) * .5);
+    }
+  }
+
+  /* core */
+  const cg = ctx.createRadialGradient(CX, CY, 0, CX, CY, S * .19);
+  cg.addColorStop(0, rgba(c1, .03)); cg.addColorStop(1, rgba(c1, .13 + level * .1));
+  ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(CX, CY, S * .19, 0, TAU); ctx.fill();
+  circ(.205, 1, c1, .55);
+  circ(.178, 1, c1, .3, [.006, .008], phase * .2);
+  ctx.shadowColor = rgba(c1, 1); ctx.shadowBlur = 16 + level * 10;
+  circ(.192, 3.2 + level * 2.5, c1, .95);
+  arc(.192, -.25 + phase * .35, .45 + phase * .35, 7, c3, .95);
+  arc(.192, Math.PI - .25 + phase * .35, Math.PI + .45 + phase * .35, 7, c3, .95);
+  ctx.shadowBlur = 0;
+
+  root.style.setProperty('--accent', c1.map(Math.round).join(', '));
+  root.style.setProperty('--lvl', level.toFixed(2));
+  requestAnimationFrame(frame);
+}
+function clampN(v) { return Math.max(0, Math.min(1, v)); }
+requestAnimationFrame(frame);
+
+/* ---------- Speech recognition ---------- */
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let gotResult = false;
+
+if (SpeechRecognition) {
+  recognition = new SpeechRecognition();
+  recognition.lang = 'en-US';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onstart = () => { gotResult = false; setState('listening'); };
+  recognition.onspeechend = () => recognition.stop();
+  recognition.onend = () => { if (state === 'listening' && !gotResult) setState('idle'); };
+
+  recognition.onerror = () => {
+    setState('idle');
+    statusText.textContent = 'Something went wrong. Tap to try again';
+    statusTranslation.textContent = 'Algo correu mal. Toque para tentar novamente';
+  };
+
+  recognition.onresult = async (event) => {
+    gotResult = true;
+    const speechResult = event.results[0][0].transcript;
+
+    youEn.textContent = speechResult;
+    lineYou.hidden = false;
+    setCaption('', '');
+    setState('thinking');
+
+    try {
+      const response = await fetch('http://localhost:8080/api/sebastian/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: speechResult })
+      });
+      if (!response.ok) throw new Error(`Chat request failed: ${response.status}`);
+      const data = await response.json();
+      setCaption(data.reply, '');
+      speak(data.reply);
+    } catch (error) {
+      setState('idle');
+      setCaption('I can hear you, but I cannot answer right now. The AI chat is not available.',
+                 'Consigo ouvir, mas não consigo responder agora. O chat de IA não está disponível.');
+    }
+  };
+} else {
+  statusText.textContent = 'Speech recognition is not supported in this browser';
+  statusTranslation.textContent = 'Reconhecimento de voz não suportado neste navegador';
+}
+
+/* ---------- Text to speech ---------- */
+function speak(text) {
+  if (!('speechSynthesis' in window)) { setState('idle'); return; }
+  window.speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'en-US';
+  utterance.rate = 1.0;
+  utterance.onstart = () => setState('speaking');
+  utterance.onend = () => setState('idle');
+  utterance.onerror = () => setState('idle');
+  window.speechSynthesis.speak(utterance);
+}
+
+/* ---------- Controls ---------- */
+function start() {
+  if (!recognition) return;
+  if (state === 'speaking') { window.speechSynthesis.cancel(); setState('idle'); }
+  if (state === 'thinking') return;
+  try { recognition.start(); } catch (e) { recognition.stop(); }
+}
+orb.addEventListener('click', start);
+orb.addEventListener('keydown', e => { if (e.key === 'Enter') start(); });
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !e.repeat) { e.preventDefault(); start(); }
+});
+</script>
+</body>
+</html>
