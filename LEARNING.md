@@ -6,7 +6,7 @@ One entry per study day. Three lines minimum: what I learned, what I built, what
 
 - [x] No @SpringBootApplication main class in repo
 - [x] Controller and service folders don't match their package names
-- [ ] Frontend files not pushed (or README claims removed)
+- [x] Frontend files not pushed (or README claims removed)
 - [x] target/ and .vscode/ committed, no .gitignore
 - [ ] DB credentials hardcoded in application.properties
 - [ ] ddl-auto=update instead of migrations (M1)
