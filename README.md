@@ -8,6 +8,7 @@ Class booking and AI English practice for my private English students, built wit
 
 - A REST endpoint that books a free class slot for a student.
 - Protection against double booking: the service locks the slot's row in PostgreSQL (`SELECT ... FOR UPDATE`) inside a transaction, so two students can't book the same slot at the same time.
+- A browser interface for Sebastian: an animated orb that listens in English and shows what you said. Sebastian can't answer yet, because the AI chat endpoint is still on the roadmap.
 
 ## Roadmap
 
@@ -54,12 +55,17 @@ curl -i -X POST http://localhost:8080/api/schedule/book \
 
 The first call returns `200 OK` with the booking. Run it again and you get `409 Conflict`: the slot is taken. A time with no slot returns `404 Not Found`, and a missing name or date returns `400 Bad Request`.
 
+## Open the interface
+
+Open `frontend/index.html` in Chrome or Edge, click the orb (or press Space) and allow the microphone. It needs no build step, and it isn't connected to booking yet.
+
 ## Project structure
 
 ```
 voice-agent-scheduling/
 ├── compose.yaml      PostgreSQL for local development
 ├── LEARNING.md       my daily learning log
+├── frontend/         voice interface, one HTML file
 └── backend/          Spring Boot API
     └── src/main/java/com/estevamcarnecine/sebastian/
         ├── SebastianApplication.java
